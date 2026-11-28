@@ -90,15 +90,18 @@ export const coursesService = {
     if (!course) throw new NotFoundError('Course not found');
     if (!canManage(course, actor)) throw new ForbiddenError('You do not own this course');
 
-    const previous = { title: course.title, priceCents: course.priceCents };
     const updated = await coursesRepository.update(id, input);
+    // Audit exactly the fields this save changed, so the log can show a real before/after.
+    const changed = (Object.keys(input) as (keyof CourseRow)[]).filter(
+      (k) => k !== 'updatedAt' && JSON.stringify(course[k]) !== JSON.stringify(updated[k]),
+    );
     await recordAudit({
       actorId: actor.id,
       action: 'course.update',
       entityType: 'course',
       entityId: id,
-      previousData: previous,
-      newData: { title: updated.title, priceCents: updated.priceCents },
+      previousData: Object.fromEntries(changed.map((k) => [k, course[k]])),
+      newData: Object.fromEntries(changed.map((k) => [k, updated[k]])),
     });
     return updated;
   },
