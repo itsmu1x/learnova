@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { Footer } from '@/components/footer';
 import { Navbar } from '@/components/navbar';
+import { DemoBanner } from '@/components/demo-banner';
 
 /** Public marketing chrome — hidden on instructor/admin dashboard routes. */
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <DemoBanner />
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />

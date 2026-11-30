@@ -9,6 +9,7 @@ import { APP, getEnv, isProduction } from '@learnova/config';
 import { errorHandler, notFoundHandler } from './core/middleware/error-handler.js';
 import { globalRateLimiter } from './core/middleware/rate-limit.js';
 import { buildApiRouter } from './router.js';
+import { demoReadOnly } from './core/middleware/demo-readonly.js';
 import { stripeWebhookHandler } from './modules/payments/webhook.js';
 import { asyncHandler } from './core/http/async-handler.js';
 
@@ -52,6 +53,7 @@ export function createApp(): Application {
     res.json({ success: true, data: { status: 'healthy', uptime: process.uptime() } });
   });
 
+  app.use(demoReadOnly);
   app.use(APP.API_PREFIX, buildApiRouter());
 
   app.use(notFoundHandler);

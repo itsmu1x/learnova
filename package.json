@@ -2,7 +2,7 @@
   "name": "learnova",
   "version": "1.0.0",
   "private": true,
-  "description": "Learnova — a modern, production-quality educational SaaS platform.",
+  "description": "Learnova \u2014 a modern, production-quality educational SaaS platform.",
   "author": "Learnova Engineering",
   "license": "MIT",
   "engines": {
@@ -26,6 +26,7 @@
     "db:migrate": "npm run db:migrate -w @learnova/database",
     "db:push": "npm run db:push -w @learnova/database",
     "db:seed": "npm run db:seed -w @learnova/database",
+    "db:seed:demo": "npm run db:seed:demo -w @learnova/database",
     "db:studio": "npm run db:studio -w @learnova/database",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/.next apps/*/dist packages/*/dist"
   },

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@learnova/ui';
 import { ArrowLeft, LogOut, Settings } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import { DemoBanner } from '@/components/demo-banner';
 import { useAuth } from '@/lib/auth-context';
 
 export interface DashboardNavItem {
@@ -135,6 +136,7 @@ export function DashboardShell({ badge, nav, children }: DashboardShellProps) {
       </header>
 
       <div className="lg:pl-[264px]">
+        <DemoBanner />
         <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-10">{children}</main>
       </div>
     </div>
