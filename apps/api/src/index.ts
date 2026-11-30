@@ -19,6 +19,14 @@ if (!isServerless) {
     logger.info(`Learnova API listening on http://localhost:${port}/api/v1`);
   });
 
+  const publicUrl = process.env.RENDER_EXTERNAL_URL;
+  if (publicUrl) {
+    setInterval(() => {
+      fetch(`${publicUrl}/health`).catch((error) => logger.warn('Keep-alive ping failed', error));
+    }, 14 * 60 * 1000).unref();
+    logger.info(`Keep-alive ping enabled for ${publicUrl}/health every 14 minutes`);
+  }
+
   const shutdown = async (signal: string): Promise<void> => {
     logger.info(`Received ${signal}, shutting down gracefully...`);
     server.close(async () => {
