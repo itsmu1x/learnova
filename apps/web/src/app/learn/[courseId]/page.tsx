@@ -144,6 +144,7 @@ function LearnInner({ courseId }: { courseId: string }) {
               key={activeLesson.id}
               lessonId={activeLesson.id}
               tutor={<AiTutor lessonId={activeLesson.id} />}
+              courseHref={`/courses/${course.slug}`}
             />
           ) : null}
         </Container>

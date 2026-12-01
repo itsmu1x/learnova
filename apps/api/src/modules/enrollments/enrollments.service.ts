@@ -1,5 +1,5 @@
 import { schema, and, eq, desc, sql, isNull, gt } from '@learnova/database';
-import { ConflictError, ForbiddenError, NotFoundError } from '@learnova/shared';
+import { ConflictError, ForbiddenError, NotFoundError, Permission, hasPermission } from '@learnova/shared';
 import { db } from '../../core/database.js';
 import { coursesRepository } from '../courses/courses.repository.js';
 import { certificatesService } from '../certificates/certificates.service.js';
@@ -103,6 +103,19 @@ export const enrollmentsService = {
       .limit(1);
     if (!enrollment) throw new ForbiddenError('You are not enrolled in this course');
     return enrollment;
+  },
+
+  /** Study tools (AI tutor, summaries, quizzes) need an enrollment, unless you own or administer the course. */
+  async canStudy(actor: { id: string; permissions: bigint }, courseId: string): Promise<boolean> {
+    if (hasPermission(actor.permissions, Permission.MANAGE_ALL_COURSES)) return true;
+    const course = await coursesRepository.findById(courseId);
+    if (course?.instructorId === actor.id) return true;
+    const [enrollment] = await db()
+      .select({ id: schema.enrollments.id })
+      .from(schema.enrollments)
+      .where(and(eq(schema.enrollments.userId, actor.id), eq(schema.enrollments.courseId, courseId)))
+      .limit(1);
+    return Boolean(enrollment);
   },
 
   /** Lightweight ownership check for course-detail CTAs. */

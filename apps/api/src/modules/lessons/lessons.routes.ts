@@ -7,6 +7,7 @@ import { authorize } from '../../core/middleware/authorize.js';
 import { validate } from '../../core/middleware/validate.js';
 import { sendOk } from '../../core/http/responses.js';
 import { lessonsService } from './lessons.service.js';
+import { enrollmentsService } from '../enrollments/enrollments.service.js';
 
 export const lessonsRouter: Router = Router();
 
@@ -31,7 +32,15 @@ const updateSchema = z.object({
 
 lessonsRouter.use(authenticate);
 
-lessonsRouter.get('/:id', asyncHandler(async (req, res) => sendOk(res, await lessonsService.getFull(req.params.id!))));
+lessonsRouter.get(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const lesson = await lessonsService.getFull(req.params.id!);
+    if (await enrollmentsService.canStudy(actor(req), lesson.courseId)) return sendOk(res, { ...lesson, studyLocked: false });
+    // Not enrolled: the lesson page still opens, but without the transcript, summary or quiz.
+    sendOk(res, { ...lesson, transcript: null, aiSummary: null, quiz: null, studyLocked: true });
+  }),
+);
 
 lessonsRouter.post(
   '/',

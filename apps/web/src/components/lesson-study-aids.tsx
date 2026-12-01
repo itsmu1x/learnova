@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, Lock, Sparkles, XCircle } from 'lucide-react';
 import { Button, Spinner, cn } from '@learnova/ui';
 import { apiFetch } from '@/lib/api';
 
@@ -13,6 +14,8 @@ interface QuizQuestion {
 }
 
 interface LessonExtras {
+  /** True when the viewer isn't enrolled: the API leaves out the summary and quiz, and the tutor refuses. */
+  studyLocked?: boolean;
   aiSummary: string | null;
   quiz: { questions: QuizQuestion[] } | null;
 }
@@ -23,7 +26,16 @@ type Tab = 'tutor' | 'summary' | 'quiz';
  * Tutor / Summary / Quiz for the active lesson. Remount per lesson (key={lessonId}).
  * Every panel stays mounted so switching tabs keeps the tutor conversation.
  */
-export function LessonStudyAids({ lessonId, tutor }: { lessonId: string; tutor: React.ReactNode }) {
+export function LessonStudyAids({
+  lessonId,
+  tutor,
+  courseHref,
+}: {
+  lessonId: string;
+  tutor: React.ReactNode;
+  /** Where "Enroll" sends people who aren't enrolled yet. */
+  courseHref: string;
+}) {
   const [tab, setTab] = useState<Tab>('tutor');
   const [extras, setExtras] = useState<LessonExtras | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -33,6 +45,32 @@ export function LessonStudyAids({ lessonId, tutor }: { lessonId: string; tutor: 
       .then(setExtras)
       .catch(() => setLoadError(true));
   }, [lessonId]);
+
+  if (!extras && !loadError) {
+    return (
+      <section className="mt-10">
+        <Spinner />
+      </section>
+    );
+  }
+  if (extras?.studyLocked) {
+    return (
+      <section className="mt-10 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-slate-300 p-6 sm:flex-row sm:items-center dark:border-slate-700">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800">
+          <Lock size={20} aria-hidden />
+        </span>
+        <div className="flex-1">
+          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+            The AI tutor, summaries and quizzes are for enrolled learners
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">Enroll in this course to ask questions about any lesson and test yourself.</p>
+        </div>
+        <Link href={courseHref}>
+          <Button>Enroll</Button>
+        </Link>
+      </section>
+    );
+  }
 
   const questions = (extras?.quiz?.questions ?? []).filter((q) => q.question && Array.isArray(q.options));
   const tabs: [Tab, string][] = [

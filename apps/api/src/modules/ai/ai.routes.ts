@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { schema, eq } from '@learnova/database';
-import { Permission } from '@learnova/shared';
+import { ForbiddenError, Permission } from '@learnova/shared';
 import { db } from '../../core/database.js';
 import { asyncHandler } from '../../core/http/async-handler.js';
 import { authenticate } from '../../core/middleware/authenticate.js';
 import { authorize } from '../../core/middleware/authorize.js';
 import { validate } from '../../core/middleware/validate.js';
 import { sendOk } from '../../core/http/responses.js';
+import { enrollmentsService } from '../enrollments/enrollments.service.js';
 import { askTutor, generateCourseDescription, getAIService } from '../../services/ai/index.js';
 
 export const aiRouter: Router = Router();
@@ -36,6 +37,9 @@ aiRouter.post(
     if (lessonId) {
       const [lesson] = await db().select().from(schema.lessons).where(eq(schema.lessons.id, lessonId)).limit(1);
       if (lesson) {
+        if (!(await enrollmentsService.canStudy({ id: req.user!.id, permissions: req.user!.permissions }, lesson.courseId))) {
+          throw new ForbiddenError('Enroll in this course to use the AI tutor');
+        }
         lessonTitle = lesson.title;
         transcript = lesson.transcript ?? undefined;
         const [course] = await db().select().from(schema.courses).where(eq(schema.courses.id, lesson.courseId)).limit(1);
