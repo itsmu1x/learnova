@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowDown,
   ArrowUp,
@@ -60,6 +60,9 @@ export default function ManageCoursePage({ params }: { params: { id: string } })
 }
 
 function ManageInner({ id }: { id: string }) {
+  // The same editor serves instructors (/instructor/...) and admins (/admin/courses/...).
+  const inAdmin = usePathname()?.startsWith('/admin') ?? false;
+  const listHref = inAdmin ? '/admin/courses' : '/instructor/courses';
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -263,7 +266,7 @@ function ManageInner({ id }: { id: string }) {
     setDeletingCourse(true);
     const ok = await apiFetch(`/courses/${id}`, { method: 'DELETE' }).then(() => true, fail);
     setDeletingCourse(false);
-    if (ok) router.push('/instructor/courses');
+    if (ok) router.push(listHref);
   }
 
   async function deleteLesson(lessonId: string) {
@@ -318,8 +321,8 @@ function ManageInner({ id }: { id: string }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <Link href="/instructor/courses" className="hover:text-indigo-600">
-              My courses
+            <Link href={listHref} className="hover:text-indigo-600">
+              {inAdmin ? 'All courses' : 'My courses'}
             </Link>
             <ChevronRight size={14} />
             <span className="text-slate-900 dark:text-white">{course.title}</span>
@@ -328,6 +331,14 @@ function ManageInner({ id }: { id: string }) {
             <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">{course.title}</h1>
             <Badge variant={course.status === 'published' ? 'success' : 'warning'}>{course.status}</Badge>
           </div>
+          {inAdmin && course.instructor ? (
+            <p className="mt-1 text-sm text-slate-500">
+              Instructor:{' '}
+              <Link href={`/instructors/${course.instructor.id}`} className="font-semibold hover:text-indigo-600">
+                {course.instructor.name}
+              </Link>
+            </p>
+          ) : null}
           <p className="mt-1 text-sm text-slate-500">
             {course.lessonCount} lessons · {course.enrollmentCount} students
           </p>

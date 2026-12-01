@@ -48,3 +48,6 @@ apps/*/uploads/
 # local temp
 .tmp-xdg/
 node_modules_old/
+
+# Generated demo lesson videos
+lessons/

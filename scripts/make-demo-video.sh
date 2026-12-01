@@ -4,7 +4,7 @@
 #   scripts/make-demo-video.sh -t "Lesson 1 - Getting Started" -d 90
 #
 # Options:
-#   -t TITLE      Big title text (required; keep it under ~30 characters, it does not wrap)
+#   -t TITLE      Big title text (required; long titles shrink to fit, they do not wrap)
 #   -d SECONDS    Duration in seconds (default 60)
 #   -l LABEL      Small label at the top (default "Learnova demo")
 #   -o FILE       Output file (default: title turned into a file name, .mp4)
@@ -46,10 +46,13 @@ trap 'rm -rf "$tmp"' EXIT
 printf '%s' "$title" > "$tmp/title.txt"
 printf '%s' "$label" > "$tmp/label.txt"
 
-h=${size#*x}
-title_size=$(( h * 64 / 720 ))
+w=${size%x*} h=${size#*x}
 small=$(( h * 30 / 720 ))
 pad=$(( h * 80 / 720 ))
+# Shrink long titles to fit the width (a sans glyph averages ~0.56em wide).
+title_size=$(( h * 64 / 720 ))
+fit=$(( (w - 2 * pad) * 100 / (56 * ${#title}) ))
+(( fit < title_size )) && title_size=$fit
 
 ffmpeg -hide_banner -loglevel error -y \
   -f lavfi -i "color=c=0x0F1A3A:size=${size}:rate=30:duration=${duration}" \

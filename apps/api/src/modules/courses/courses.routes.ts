@@ -104,6 +104,26 @@ coursesRouter.get(
   }),
 );
 
+// Admins see every course, drafts included, and can open any of them in the editor.
+coursesRouter.get(
+  '/all',
+  authenticate,
+  authorize(Permission.MANAGE_ALL_COURSES),
+  validate({ query: browseQuery }),
+  asyncHandler(async (req, res) => {
+    const { page, limit, offset } = resolvePage(req.query as never);
+    const q = req.query as z.infer<typeof browseQuery>;
+    const { items, total } = await coursesService.browse({
+      limit,
+      offset,
+      search: q.search,
+      sort: q.sort ?? 'newest',
+      onlyPublished: false,
+    });
+    sendOk(res, items, 200, toPageMeta(total, page, limit));
+  }),
+);
+
 coursesRouter.patch(
   '/:id',
   authenticate,
