@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { Button, Card, CardBody, Container, Input } from '@learnova/ui';
 import { Logo } from '@/components/logo';
 
+// A real certificate in the demo data, so visitors can see what verification looks like.
+const SAMPLE_CODE = 'LN-HWKN-VC9D-EP6V';
+
 export default function VerifyLandingPage() {
   const router = useRouter();
   const [code, setCode] = useState('');
@@ -27,6 +30,16 @@ export default function VerifyLandingPage() {
             <Input placeholder="LN-XXXX-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} />
             <Button type="submit">Verify</Button>
           </form>
+          <p className="mt-4 text-sm text-slate-500">
+            No code? Try the sample certificate{' '}
+            <button
+              type="button"
+              onClick={() => router.push(`/verify/certificate/${SAMPLE_CODE}`)}
+              className="font-mono font-semibold text-signal hover:underline dark:text-signal-bright"
+            >
+              {SAMPLE_CODE}
+            </button>
+          </p>
         </CardBody>
       </Card>
     </Container>

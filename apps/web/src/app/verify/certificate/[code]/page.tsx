@@ -109,7 +109,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
           <p className="hidden text-white/70 md:block md:text-[1.25cqw]">
             Certificate ID
             <br />
-            <span className="font-semibold text-white">{cert.code}</span>
+            <span className="whitespace-nowrap font-semibold text-white">{cert.code}</span>
           </p>
         </div>
 
@@ -125,10 +125,11 @@ export default async function CertificatePage({ params }: { params: { code: stri
           </h2>
           <span className="mt-5 block h-1.5 w-16 rounded-full bg-marigold md:mt-[2.4cqw] md:h-[0.6cqw] md:w-[7.6cqw]" />
 
-          <dl className="mt-8 grid gap-4 border-t border-paper-line pt-5 sm:grid-cols-3 md:mt-auto md:gap-[2cqw] md:pt-[2.4cqw]">
+          {/* The ID and date size to their text so they never wrap; the instructor's name takes the rest. */}
+          <dl className="mt-8 grid gap-4 border-t border-paper-line pt-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-8 md:mt-auto md:gap-[2cqw] md:pt-[2.4cqw]">
             <Detail label="Instructor" value={cert.instructorName} />
-            <Detail label="Issued on" value={issued} />
-            <Detail label="Certificate ID" value={cert.code} />
+            <Detail label="Issued on" value={issued} nowrap />
+            <Detail label="Certificate ID" value={cert.code} nowrap />
           </dl>
         </div>
       </article>
@@ -140,11 +141,11 @@ export default async function CertificatePage({ params }: { params: { code: stri
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function Detail({ label, value, nowrap }: { label: string; value: string; nowrap?: boolean }) {
   return (
     <div>
       <dt className="text-sm text-paper-mute md:text-[1.2cqw]">{label}</dt>
-      <dd className="mt-0.5 font-semibold text-paper-ink md:text-[1.55cqw]">{value}</dd>
+      <dd className={`mt-0.5 font-semibold text-paper-ink md:text-[1.55cqw] ${nowrap ? 'whitespace-nowrap' : ''}`}>{value}</dd>
     </div>
   );
 }

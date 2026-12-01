@@ -149,11 +149,14 @@ export function drawCertificatePdf(cert: CertificateContent, qrPng: Buffer): Pro
     cols.forEach(([label, value], i) => {
       const cx = x + i * colW;
       doc.font(BODY).fontSize(10).fillColor(C.mute).text(label, cx, rowY + 20, { width: colW - 16 });
+      // Values a little too wide (the certificate ID) shrink onto one line; really long names wrap to two lines.
+      const fit = Math.min(13, (13 * (colW - 16)) / doc.font(BOLD).fontSize(13).widthOfString(value));
+      const oneLine = fit >= 10;
       doc
         .font(BOLD)
-        .fontSize(13)
+        .fontSize(oneLine ? fit : 13)
         .fillColor(C.ink)
-        .text(value, cx, rowY + 36, { width: colW - 16, height: 36, ellipsis: true });
+        .text(value, cx, rowY + 36, oneLine ? { width: colW - 16, lineBreak: false } : { width: colW - 16, height: 36, ellipsis: true });
     });
 
     doc.end();
