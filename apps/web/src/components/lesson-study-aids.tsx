@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Lock, Sparkles, XCircle } from 'lucide-react';
 import { Button, Spinner, cn } from '@learnova/ui';
 import { apiFetch } from '@/lib/api';
+import { MarkdownText } from '@/components/markdown-text';
 
 interface QuizQuestion {
   question: string;
@@ -157,7 +158,7 @@ function SummaryPanel({ lessonId, summary, loading }: { lessonId: string; summar
           <Sparkles size={16} />
           {summary ? 'Lesson summary' : 'Written by the AI tutor'}
         </p>
-        <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-800 dark:text-slate-100">{text}</p>
+        <MarkdownText text={text} className="mt-3 leading-relaxed text-slate-800 dark:text-slate-100" />
       </div>
     );
   }
