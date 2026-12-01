@@ -31,6 +31,17 @@ async function getLessonOrThrow(lessonId: string) {
   return lesson;
 }
 
+/**
+ * Creates the lesson's video row if it is missing (lessons inserted outside the
+ * lessons service, e.g. by a seed script, have none), otherwise updates it.
+ */
+async function upsertVideo(lessonId: string, values: Partial<typeof schema.videos.$inferInsert>) {
+  await db()
+    .insert(schema.videos)
+    .values({ ...values, lessonId })
+    .onConflictDoUpdate({ target: schema.videos.lessonId, set: values });
+}
+
 function mapMuxStatus(status: string): 'processing' | 'ready' | 'failed' {
   if (status === 'ready') return 'ready';
   if (status === 'errored') return 'failed';
@@ -82,25 +93,19 @@ export const videosService = {
     await coursesService.assertOwnership(actor, lesson.courseId);
 
     if (!isMuxConfigured()) {
-      await db()
-        .update(schema.videos)
-        .set({ status: 'ready', provider: VIDEO.PROVIDER, providerVideoId: 'dev-placeholder' })
-        .where(eq(schema.videos.lessonId, lessonId));
+      await upsertVideo(lessonId, { status: 'ready', provider: VIDEO.PROVIDER, providerVideoId: 'dev-placeholder' });
       return { devMode: true, message: 'Mux not configured; marked ready for local dev.' };
     }
 
     const { uploadId, uploadUrl } = await createDirectUpload(title);
-    await db()
-      .update(schema.videos)
-      .set({
-        provider: VIDEO.PROVIDER,
-        providerVideoId: uploadId,
-        playbackId: null,
-        status: 'uploading',
-        uploadCredentials: { uploadId, uploadUrl },
-        updatedAt: new Date(),
-      })
-      .where(eq(schema.videos.lessonId, lessonId));
+    await upsertVideo(lessonId, {
+      provider: VIDEO.PROVIDER,
+      providerVideoId: uploadId,
+      playbackId: null,
+      status: 'uploading',
+      uploadCredentials: { uploadId, uploadUrl },
+      updatedAt: new Date(),
+    });
 
     return { provider: VIDEO.PROVIDER, uploadId, uploadUrl };
   },

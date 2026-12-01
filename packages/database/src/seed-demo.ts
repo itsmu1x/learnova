@@ -386,6 +386,8 @@ async function seedDemo(): Promise<void> {
                 : null,
           })
           .returning();
+        // Every lesson needs a video row; uploads and status checks look it up by lesson.
+        await db.insert(schema.videos).values({ lessonId: lesson!.id, status: 'pending' }).onConflictDoNothing();
         lessonIds.push(lesson!.id);
       }
     }
