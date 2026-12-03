@@ -2,81 +2,103 @@
 
 # Learnova
 
-**A modern, production-quality educational SaaS platform.**
+**A full-stack e-learning platform: video courses, an AI tutor that knows the lesson you're on,
+Stripe payments, and certificates anyone can verify.**
 
-Premium video courses · AI-powered learning · Secure streaming · Certificates · Analytics
+### [Open the live site → learnova-app.vercel.app](https://learnova-app.vercel.app/)
 
 </div>
 
 ---
 
-Learnova is a full-stack, monorepo educational platform in the spirit of Udemy and Coursera,
-engineered as a portfolio-grade demonstration of clean architecture, scalable backend design,
-and premium product experience.
+## Try it
 
-## Highlights
+| Account | Email | Password | What you can see |
+| --- | --- | --- | --- |
+| Admin (view only) | `admin@learnova.dev` | `Password123` | Users, courses, payments, reviews, roles, audit log |
+| Instructor (view only) | `instructor@learnova.dev` | `Password123` | Course builder, lessons, analytics |
+| Learner | Sign up with any email | | Enroll, watch, ask the AI tutor, take quizzes |
 
-- **Modular Express + TypeScript backend** with Controller → Service → Repository layering.
-- **Bitwise permission system** stored as `BIGINT` — page permissions and action permissions.
-- **PostgreSQL + Drizzle ORM** with a professional schema and soft deletes everywhere.
-- **JWT auth** with access/refresh token rotation, email verification, password reset, and
-  Google / GitHub OAuth.
-- **Secure video** via Mux (no raw files stored) and **images** via ImageKit.
-- **Stripe** course purchases + Learnova Pro subscriptions.
-- **AI provider abstraction** (OpenAI / Gemini / Claude) powering the AI Tutor and instructor tools.
-- **Certificates** with PDF generation, unique IDs, QR codes, and public verification.
-- **PostgreSQL full-text search** with an abstraction ready for semantic AI search.
-- **Next.js App Router** web app (student / instructor / admin) and a **Flutter** student app.
+The demo accounts can open every page but can't change anything. That's enforced by the API, not
+just hidden in the UI.
 
-## Monorepo layout
+To see how certificate verification works, open
+[the sample certificate](https://learnova-app.vercel.app/verify/certificate/LN-HWKN-VC9D-EP6V)
+(ID `LN-HWKN-VC9D-EP6V`).
 
-```
-learnova/
-├── apps/
-│   ├── web/        # Next.js App Router (student, instructor, admin)
-│   ├── api/        # Express.js modular backend
-│   └── mobile/     # Flutter student application
-├── packages/
-│   ├── ui/         # Shared React UI primitives
-│   ├── database/   # Drizzle schema, client, migrations, seed
-│   ├── auth/       # Password hashing, JWT, token rotation, OAuth
-│   ├── shared/     # Bitwise permissions, types, DTOs, errors
-│   └── config/     # Typed environment loading & app constants
-└── docs/           # architecture, database, permissions, api, setup, features
-```
+## Screenshots
 
-## Quick start
+**Web**
 
-```bash
-# 1. Install dependencies
-npm install
+<p>
+  <img src="docs/screenshots/web/home.png" alt="Home page" width="49%">
+  <img src="docs/screenshots/web/course.png" alt="Course page" width="49%">
+</p>
+<p>
+  <img src="docs/screenshots/web/certificate.png" alt="Public certificate verification page" width="49%">
+</p>
 
-# 2. Configure environment
-cp .env.example .env   # fill in DATABASE_URL, secrets, provider keys
+**Mobile (Flutter)**
 
-# 3. Set up the database
-npm run db:generate       # generate SQL migrations from the Drizzle schema
-npm run db:migrate        # apply migrations
-npm run db:seed           # seed roles, permissions, demo data
+<p>
+  <img src="docs/screenshots/mobile/home.png" alt="Mobile home" width="24%">
+  <img src="docs/screenshots/mobile/explore.png" alt="Explore courses" width="24%">
+  <img src="docs/screenshots/mobile/course.png" alt="Course details" width="24%">
+  <img src="docs/screenshots/mobile/my-learning.png" alt="My learning" width="24%">
+</p>
+<p>
+  <img src="docs/screenshots/mobile/course-reviews.png" alt="Course reviews" width="24%">
+  <img src="docs/screenshots/mobile/certificates.png" alt="Certificates" width="24%">
+  <img src="docs/screenshots/mobile/profile.png" alt="Profile" width="24%">
+</p>
 
-# 4. Run
-npm run dev:api           # backend at http://localhost:4000
-npm run dev:web           # web at http://localhost:3000
-```
+## What it does
 
-See [`docs/setup.md`](docs/setup.md) for the full guide.
+- **Learners** browse and search courses, buy one or subscribe to Pro, watch video lessons that
+  remember where they stopped, ask an AI tutor about the current lesson, read AI summaries, take
+  quizzes, and earn a PDF certificate with a QR code.
+- **Instructors** apply to teach, build courses (sections, lessons, video uploads, transcripts),
+  generate summaries, quizzes and descriptions with AI, and see how their courses are doing.
+- **Admins** manage users and roles, review instructor applications, edit any course, issue Stripe
+  refunds, moderate reviews, and read an audit log of who changed what.
+- **Anyone** can check a certificate on its public verification page.
 
-## Documentation
+## Tech stack
 
-| Doc | Description |
+| Area | Tools |
 | --- | --- |
-| [architecture.md](docs/architecture.md) | System design & layering |
-| [database.md](docs/database.md) | Schema, relations, soft deletes |
-| [permissions.md](docs/permissions.md) | Bitwise permission model |
-| [api.md](docs/api.md) | REST API reference (`/api/v1`) |
-| [setup.md](docs/setup.md) | Local development guide |
-| [features.md](docs/features.md) | Product feature overview |
+| Web | Next.js 14 (App Router), React, TypeScript, Tailwind CSS |
+| Mobile | Flutter (Dart), Provider, Dio |
+| API | Node.js, Express, TypeScript, Zod |
+| Data | PostgreSQL (Neon), Drizzle ORM |
+| Auth | JWT with rotating refresh tokens, Google and GitHub OAuth |
+| Payments | Stripe Checkout, subscriptions, webhooks, refunds |
+| Media | Mux (video upload and signed playback), ImageKit (images) |
+| AI | OpenAI, Gemini, Claude and Groq behind one interface |
+| Email | Resend |
+| Hosting | Vercel (web), Render (API), Neon (database) |
 
-## License
+All three apps live in one npm-workspaces monorepo, with shared packages for types, permissions,
+auth and config.
 
-MIT
+## Engineering highlights
+
+- **Permissions as bitmasks.** Each role stores its permissions as one `BIGINT`. Middleware checks
+  them on every route, and admins can build new roles from the UI.
+- **Read-only demo mode in one place.** A single middleware blocks every write from demo accounts
+  and masks other people's emails, so the public logins above are safe to share.
+- **Paid video stays paid.** Videos upload straight from the browser to Mux and play through signed
+  tokens that only enrolled learners, the course owner and admins receive.
+- **Swappable AI providers.** The tutor, summaries and quizzes call one interface; switching between
+  OpenAI, Gemini, Claude and Groq is a config change. The tutor answers from the lesson's transcript.
+- **Verifiable certificates.** PDFs are generated on the server, and the QR code on each one links
+  to a public page that confirms it's genuine.
+
+The full technical overview, project layout and local setup are in **[ENGINEERING.md](ENGINEERING.md)**.
+
+## Notes
+
+- The courses, learners and reviews are seeded demo data, and every lesson plays the same short
+  placeholder video.
+- The API runs on Render's free tier, so the first request after a quiet period can take a few
+  seconds.
